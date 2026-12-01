@@ -12,8 +12,11 @@
 # space, so the checks below refuse a bad line here instead of
 # handing the grader an invalid entry.
 #
-# Usage: python3 main.py --output out
+# Usage: python3 main.py [--output out]
+# With no arguments it writes to MAKEFUN_OUTPUT_DIR, or /output when
+# that is unset, which is how the grader runs it: python3 -P -s main.py
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -58,10 +61,10 @@ def tidy(line):
 
 def main():
     parser = argparse.ArgumentParser(description="Write the Solana one-liner to entry.txt.")
-    parser.add_argument("--output", required=True, help="directory to write entry.txt into")
+    parser.add_argument("--output", default=None, help="directory to write entry.txt into; without it, MAKEFUN_OUTPUT_DIR, else /output")
     args = parser.parse_args()
     line = tidy(PITCH)
-    target_dir = Path(args.output)
+    target_dir = Path(args.output or os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / "entry.txt"
     target.write_text(line + "\n", encoding="utf-8")
